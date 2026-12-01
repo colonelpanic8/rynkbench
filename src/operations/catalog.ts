@@ -4,7 +4,7 @@
 
 import { setKeys, swapKeys } from "./keys";
 import { deleteLayer, duplicateLayer, moveLayer } from "./layers";
-import { clearLayerLights, setBatteryBar, setConnectionKey, setKeyEffects, setKeyLight } from "./lighting";
+import { clearLayerLights, setBatteryBar, setConnectionKey, setKeyEffects, setKeyLight, setLayerLights } from "./lighting";
 import { applyTransform } from "./transform";
 import {
   createBehavior,
@@ -27,6 +27,7 @@ export const OPERATIONS = {
   duplicate_layer: duplicateLayer,
   set_key_light: setKeyLight,
   set_key_effects: setKeyEffects,
+  set_layer_lights: setLayerLights,
   clear_layer_lights: clearLayerLights,
   set_connection_key: setConnectionKey,
   set_battery_bar: setBatteryBar,
