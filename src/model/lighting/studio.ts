@@ -137,7 +137,8 @@ const NAMED: Record<string, [number, number, number]> = {
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
-function hslToRgb(h: number, s: number, l: number): [number, number, number] {
+/** Studio's HSL reading: hue in degrees, wrapped; saturation and lightness in percent, clamped. */
+export function hslToRgb(h: number, s: number, l: number): [number, number, number] {
   const hue = ((h % 360) + 360) % 360;
   const sat = clamp(s, 0, 100) / 100;
   const light = clamp(l, 0, 100) / 100;
