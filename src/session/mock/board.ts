@@ -54,6 +54,7 @@ import type {
   SplitTransportState,
   StateBits,
   TopicEvent,
+  LightingProgramStatus,
 } from "../../vendor/rynk-wasm/rynk_wasm";
 import type {
   BehaviorOps,
@@ -87,6 +88,7 @@ import {
 } from "../lighting-features";
 import { keymapSegments } from "../flash-writes";
 import { unsupported } from "../unsupported";
+import { crc32, PROGRAM_MAX, validateStudioProgram } from "../../model/lighting/program-format";
 import { emptyCombo, emptyFork, emptyMorse, emptyMorseProfile, noModifiers } from "../../model/slots";
 import { absentSurface } from "./absent";
 
@@ -173,6 +175,9 @@ export interface BoardSpec {
      *  with an effect pack but no parameter surface. */
     params?: Record<number, ExtensionParamSpec[]>;
   };
+  /** Effect programs for the extension's Custom effect, as the MoErgo
+   *  firmware's `custom-effects` feature serves them. */
+  effectPrograms?: boolean;
   /** Runtime split-link policy; defaults to 0/1/automatic on split BLE boards. */
   splitCentralLatency?: SplitCentralLatencyState;
   splitTransport?: SplitTransportState;
@@ -634,6 +639,15 @@ class MockSession implements RynkSession {
     setExtensionLayers: (overlay) => this.setExtensionLayerSelection(overlay),
     extensionParams: (effect) => latency(() => this.readExtensionParams(effect)),
     setExtensionParam: (effect, index, value) => this.setExtensionParamValue(effect, index, value),
+    programStatus: () => latency(() => this.programStatus()),
+    writeProgram: (bytes) =>
+      latency(() => {
+        this.programStatus();
+        const checked = bytes.length === 0 ? null : validateStudioProgram(bytes);
+        if (checked && "error" in checked) throw new Error(`the keyboard refused the program: ${checked.error}`);
+        this.program = bytes.slice();
+        return this.programStatus();
+      }),
     scenes: {
       sceneStatus: () => latency(() => this.sceneStatus()),
       readScenes: () =>
@@ -1045,6 +1059,13 @@ class MockSession implements RynkSession {
       throw unsupported("extension effects");
     }
     return pack;
+  }
+
+  private program = new Uint8Array();
+
+  private programStatus(): LightingProgramStatus {
+    if (!this.spec.effectPrograms) throw unsupported("effect programs");
+    return { capacity: PROGRAM_MAX, len: this.program.length, crc: this.program.length ? crc32(this.program) : 0 };
   }
 
   private readExtension(): LightingExtension {

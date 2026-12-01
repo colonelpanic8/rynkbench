@@ -95,6 +95,10 @@ export interface WorkbenchIo {
   /** Read one effect's generic parameter list. Firmware without the parameter
    *  surface records an empty list, which renders as no parameter controls. */
   loadExtensionParams(effect: number): void;
+  /** Upload an effect program to the keyboard at once (it is not part of the
+   *  draft or Undo, like trying out lights), then select `customEffect`, the
+   *  extension effect that runs it, the way any effect choice is made. */
+  runProgram(bytes: Uint8Array, customEffect: number): Promise<IoWriteResult>;
   /** Try-out lights (the overlay): never stored, outside the draft and Undo.
    *  Changes reach the keyboard after a short pause, so a Paint stroke is one write. */
   tryOut(cells: LightingOverlayCell[], erase: number[]): void;

@@ -542,6 +542,7 @@ describe("lighting extension effects", () => {
         "Keyfall",
         "Shockwave",
         "Comet",
+        "Custom",
       ]);
       const palettes = await session.lighting.extensionNames("Palettes");
       expect(palettes).toHaveLength(16);

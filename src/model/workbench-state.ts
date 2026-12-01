@@ -111,6 +111,8 @@ export interface ConnectedBundle {
   build: BuildInfo | null;
   lightingCaps: LightingCapabilities | null;
   overlayReadSupported: boolean;
+  /** Largest effect program the keyboard runs, in bytes; null when it runs none. */
+  programCapacity?: number | null;
   layers: KeyAction[][];
   /** null when firmware predates persistent logical layer metadata. */
   layerMetadata: LayerMetadata[] | null;

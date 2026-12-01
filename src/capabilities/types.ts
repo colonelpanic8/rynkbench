@@ -16,6 +16,8 @@ export type CapabilityId =
   | "lighting.output"
   /** Lights put on the keyboard at once and never stored (the overlay). */
   | "lighting.overlay"
+  /** An uploaded effect program the extension's Custom effect runs. */
+  | "lighting.program"
   | "pointing"
   /** On Double Tap in the key editor; its slots are the morse table's. */
   | "keys.doubleTap"

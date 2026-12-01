@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { encodeProgram, Op, validateStudioProgram, type StudioProgram } from "./program-format";
+import { crc32, encodeProgram, Op, validateStudioProgram, type StudioProgram } from "./program-format";
 import { executeProgram, runStudioProgram } from "./program-vm";
 import { studioColor } from "./studio";
 
@@ -119,5 +119,12 @@ describe("runStudioProgram", () => {
 
   it("refuses an invalid program", () => {
     expect(() => runStudioProgram(Uint8Array.of(1, 2, 3), 0, 0, 0)).toThrow(/header/);
+  });
+});
+
+describe("crc32", () => {
+  it("matches zlib, as the keyboard computes it", () => {
+    expect(crc32(new Uint8Array())).toBe(0);
+    expect(crc32(new TextEncoder().encode("123456789"))).toBe(0xcbf43926);
   });
 });

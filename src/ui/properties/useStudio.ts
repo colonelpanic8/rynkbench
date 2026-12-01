@@ -2,6 +2,8 @@
 // effect drawn over time in a worker, how long it takes to repeat, and the
 // lights a layer would get from it. Putting them on a layer is one
 // set_layer_lights operation, so it goes through Guard, the draft and Undo.
+// Where the keyboard runs effect programs, the effect can instead be compiled
+// and run there as it is (io.runProgram, ADR 0025).
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import {
@@ -16,7 +18,10 @@ import {
   type StudioParams,
   STARTER_EFFECT,
 } from "../../model/lighting/studio";
+import { compileStudioProgram } from "../../model/lighting/program-compile";
+import { runStudioProgram } from "../../model/lighting/program-vm";
 import { renderInWorker } from "../lighting/studioRunner";
+import { useCapability } from "../use-capabilities";
 import { createSetting, SETTING_KEYS } from "../settings";
 import { useWorkbench } from "../state";
 
@@ -30,7 +35,21 @@ const LOOP_FRAMES = 60;
 /** The loop used when the effect has none of its own. */
 const FALLBACK_PERIOD_MS = 3000;
 
-export type StudioMode = "breathe" | "still";
+export type StudioMode = "breathe" | "still" | "program";
+
+/** How alike two runs of the effect are, 0–1. */
+function likeness(a: readonly StudioFrame[], b: readonly StudioFrame[]): number {
+  let error = 0;
+  let count = 0;
+  a.forEach((frame, i) =>
+    frame.forEach((c, k) => {
+      const d = b[i]?.[k] ?? { r: 0, g: 0, b: 0 };
+      error += Math.abs(c.r - d.r) + Math.abs(c.g - d.g) + Math.abs(c.b - d.b);
+      count += 3;
+    }),
+  );
+  return count ? 1 - error / (count * 255) : 1;
+}
 
 export function useStudio() {
   const { bundle, state, io } = useWorkbench();
@@ -40,7 +59,10 @@ export function useStudio() {
   const [params, setParams] = useState<StudioParams>(() => (effect ? defaultParams(effect) : {}));
   const keys = useMemo(() => studioKeys(bundle.model), [bundle.model]);
 
-  const [mode, setMode] = useState<StudioMode>("breathe");
+  const programCapability = useCapability("lighting.program");
+  const customEffect = bundle.extensionEffectNames.indexOf("Custom");
+  const canRun = programCapability !== undefined && customEffect >= 0;
+  const [mode, setMode] = useState<StudioMode>(canRun ? "program" : "breathe");
   const [layer, setLayer] = useState(state.uiLayer);
   const [stillAtMs, setStillAtMs] = useState(0);
   const [periodOverride, setPeriodOverride] = useState<number | null>(null);
@@ -85,20 +107,38 @@ export function useStudio() {
     };
   }, [effect, params, keys, mode, periodMs]);
 
+  const periodFound = periodOverride === null && detectedMs !== null;
+  const compiled = useMemo(
+    () => (mode === "program" && effect ? compileStudioProgram(effect, params, { loopMs: periodFound ? periodMs : 0 }) : null),
+    [mode, effect, params, periodFound, periodMs],
+  );
+  const program = compiled && "bytes" in compiled ? compiled.bytes : null;
+  // What the keyboard will draw: the compiled program at every other sampled moment.
+  const programFrames = useMemo(
+    () =>
+      program && sample
+        ? SAMPLE_TIMES.filter((_, i) => i % 2 === 0).map((t) => keys.map((key) => runStudioProgram(program, key.nx, key.ny, t)))
+        : null,
+    [program, sample, keys],
+  );
+
   const lights: StudioLights | null = useMemo(() => {
+    if (mode === "program") {
+      return programFrames && sample ? { cells: [], fidelity: likeness(programFrames, sample.filter((_, i) => i % 2 === 0)) } : null;
+    }
     if (mode === "still") {
       const frame = sample?.[Math.min(sample.length - 1, Math.round(stillAtMs / SAMPLE_MS))];
       return frame ? stillLights(keys, frame) : null;
     }
     return loop ? breathingLights(keys, loop, periodMs) : null;
-  }, [mode, sample, loop, keys, stillAtMs, periodMs]);
+  }, [mode, sample, loop, keys, stillAtMs, periodMs, programFrames]);
 
   return {
     source,
     setSource: (text: string) => effectSetting.set(text),
     reset: () => effectSetting.set(STARTER_EFFECT),
     effect,
-    problem: "error" in parsed ? parsed.error : error,
+    problem: "error" in parsed ? parsed.error : compiled && "error" in compiled ? compiled.error : error,
     params,
     setParam: (name: string, value: number | string) => setParams((current) => ({ ...current, [name]: value })),
     keys,
@@ -113,10 +153,17 @@ export function useStudio() {
     setStillAtMs,
     periodMs,
     /** Whether the loop length came from the effect itself. */
-    periodFound: periodOverride === null && detectedMs !== null,
+    periodFound,
     setPeriodMs: setPeriodOverride,
     lights,
     put: () => io.apply("set_layer_lights", { layer, cells: lights?.cells ?? [] }),
+    /** The keyboard runs effect programs and has the effect that runs them. */
+    canRun,
+    program,
+    programCapacity: programCapability?.bytes ?? 0,
+    /** The compiled program as the keyboard draws it, frames twice `sampleMs` apart. */
+    programFrames,
+    run: () => (program ? io.runProgram(program, customEffect) : Promise.resolve({ ok: false as const, message: "Nothing to run." })),
   };
 }
 

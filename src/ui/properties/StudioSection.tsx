@@ -2,7 +2,9 @@
 // pasted from its code editor, shown on this board, then put on a layer. The
 // keyboard cannot run Studio's code, so a layer stores either one still frame
 // or each key breathing in its own colour and phase, fitted to the effect;
-// the keyboard plays that on its own, unplugged too. The preview shows both.
+// the keyboard plays that on its own, unplugged too. Firmware with effect
+// programs can instead run the effect itself, compiled, as its Custom effect.
+// The preview shows what the keyboard will draw.
 
 import { useState } from "react";
 import { layerName } from "../../model/layer-names";
@@ -80,13 +82,16 @@ function PutOnLayer({ studio }: { studio: Studio }) {
     <div className="flex flex-col gap-3 border-t border-line-soft pt-3">
       <Segmented
         items={[
+          ...(studio.canRun ? [{ value: "program" as const, label: "Run on keyboard" }] : []),
           { value: "breathe", label: "Moving" },
           { value: "still", label: "Still frame" },
         ]}
         value={studio.mode}
         onChange={studio.setMode}
       />
-      {studio.mode === "breathe" ? (
+      {studio.mode === "program" ? (
+        <RunOnKeyboard studio={studio} />
+      ) : studio.mode === "breathe" ? (
         <label className="flex items-center gap-2.5 text-body text-mute">
           <span className="w-24 shrink-0">Loop</span>
           <input
@@ -118,6 +123,7 @@ function PutOnLayer({ studio }: { studio: Studio }) {
           <span className="tnum w-10 shrink-0 text-right text-small text-faint">{(studio.stillAtMs / 1000).toFixed(2)}s</span>
         </label>
       )}
+      {studio.mode !== "program" && (
       <div className="flex flex-wrap items-center gap-2.5">
         <select value={studio.layer} onChange={(e) => studio.setLayer(Number(e.target.value))} className={field} aria-label="Layer">
           {Array.from({ length: studio.layers }, (_, index) => (
@@ -138,8 +144,48 @@ function PutOnLayer({ studio }: { studio: Studio }) {
           </span>
         )}
       </div>
+      )}
+      {studio.mode !== "program" && (
+        <p className="text-small leading-relaxed text-faint">
+          Replaces {target}'s own key lights. Keys the effect leaves dark show the effects and layers below.
+        </p>
+      )}
+    </div>
+  );
+}
+
+function RunOnKeyboard({ studio }: { studio: Studio }) {
+  const [busy, setBusy] = useState(false);
+  const size = studio.program?.length ?? 0;
+
+  async function run() {
+    setBusy(true);
+    const result = await studio.run();
+    setBusy(false);
+    if (result.ok) showToast(`${studio.effect?.label ?? "The effect"} is running on the keyboard as Custom`, { tone: "ok" });
+    else showToast(result.message, { tone: "danger" });
+  }
+
+  return (
+    <div className="flex flex-col gap-2.5">
+      <div className="flex flex-wrap items-center gap-2.5">
+        <Button
+          variant="primary"
+          disabled={busy || !studio.program || size > studio.programCapacity}
+          reason={studio.program ? `The program is ${size} bytes; the keyboard takes ${studio.programCapacity}.` : "The effect has not been compiled."}
+          onClick={() => void run()}
+        >
+          Run on the keyboard
+        </Button>
+        {studio.program && studio.lights && (
+          <span className="text-small text-faint">
+            {size} of {studio.programCapacity} bytes · {Math.round(studio.lights.fidelity * 100)}% like the effect
+          </span>
+        )}
+      </div>
       <p className="text-small leading-relaxed text-faint">
-        Replaces {target}'s own key lights. Keys the effect leaves dark show the effects and layers below.
+        Replaces the keyboard's effect program and selects its Custom effect. It keeps running with the app closed;
+        speed and brightness in RGB Effects still apply.
       </p>
     </div>
   );
@@ -152,7 +198,9 @@ export function StudioSection() {
   const show: StudioShow | null =
     view === "studio"
       ? studio.sample && { kind: "frames", frames: studio.sample, frameMs: studio.sampleMs }
-      : studio.lights && { kind: "lights", lights: studio.lights.cells };
+      : studio.mode === "program"
+        ? studio.programFrames && { kind: "frames", frames: studio.programFrames, frameMs: studio.sampleMs * 2 }
+        : studio.lights && { kind: "lights", lights: studio.lights.cells };
 
   return (
     <div className="flex flex-col gap-4">

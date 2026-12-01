@@ -38,7 +38,7 @@ const TABS: { id: PropertiesTab; name: string; help: string }[] = [
   {
     id: "studio",
     name: "RGB Studio",
-    help: "An effect from RGB Studio, put on a layer: a still frame, or moving as the keyboard can play it on its own.",
+    help: "An effect from RGB Studio on the keyboard: run as it is where the firmware takes effect programs, or put on a layer.",
   },
 ];
 

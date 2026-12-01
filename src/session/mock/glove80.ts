@@ -545,6 +545,7 @@ export const glove80Board: BoardSpec = {
   seedRuntimeConditionalScenes,
   // The real firmware's extension band: PaletteFX effects with its palette
   // pack (display names from rmk-palettefx/palettes/*.toml).
+  effectPrograms: true,
   extensionEffects: {
     effects: [
       "Gradient",
@@ -559,6 +560,7 @@ export const glove80Board: BoardSpec = {
       "Keyfall",
       "Shockwave",
       "Comet",
+      "Custom",
     ],
     palettes: [
       "Afterburn",
