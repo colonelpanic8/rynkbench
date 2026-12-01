@@ -1,5 +1,5 @@
 // Lighting: a key's light on a layer (its scene cell or its status rules),
-// keys each given their own effect, clearing a layer of them, the status setups that take their keys from the
+// keys each given their own effect, a layer's lights replaced or cleared, the status setups that take their keys from the
 // board (a connection key, a battery bar), and the capacity checks every
 // lighting operation shares. Pure.
 
@@ -83,6 +83,23 @@ export const clearLayerLights: Operation<{ layer: number }> = {
     const scenes = image.scenes.filter((cell) => cell.layer !== layer);
     return withLighting(image, facts, {
       scenes: scenes.length === image.scenes.length ? image.scenes : scenes,
+      rules: withoutStatusLights(image.runtimeConditionalScenes, layer),
+    });
+  },
+};
+
+export const setLayerLights: Operation<{ layer: number; cells: ReadonlyArray<{ led: number; effect: LightingEffect }> }> = {
+  name: "set_layer_lights",
+  description: "Replaces every light set per key on a layer, its colours and its status lights, with these: keys not given one show the firmware's lights and the layers below.",
+  inputs: [
+    { name: "layer", kind: "integer", min: 0, description: "The layer the keys light on." },
+    { name: "cells", kind: "value", list: true, description: "{ led, effect } for each lit key." },
+  ],
+  run(image, { layer, cells }, facts) {
+    if (!image.layers[layer]) return failed(`Layer ${layer} does not exist`);
+    const painted = cells.map((cell): LightingSceneCell => ({ layer, led_id: cell.led, effect: cell.effect }));
+    return withLighting(image, facts, {
+      scenes: [...image.scenes.filter((cell) => cell.layer !== layer), ...painted],
       rules: withoutStatusLights(image.runtimeConditionalScenes, layer),
     });
   },

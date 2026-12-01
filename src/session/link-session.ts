@@ -1,4 +1,3 @@
-import type { MacroOp } from "../vendor/rynk-wasm/rynk_wasm";
 // RynkSession over a live wasm RynkClient and a RynkByteLink — the shared
 // core of every transport (WebHID, Web Serial, Web Bluetooth, native Tauri
 // HID and BLE). Transports supply the link plus a disconnect watcher;
@@ -41,6 +40,7 @@ import type {
   LightingSceneCell,
   LightingSceneStatus,
   LightingState,
+  MacroOp,
   Morse,
   PointingConfig,
   RynkClient,
@@ -77,6 +77,7 @@ import {
   hasLightingFeature,
 } from "./lighting-features";
 import { unsupported } from "./unsupported";
+import { programOps } from "./program-ops";
 import { SessionError } from "./errors";
 import { retryBusy } from "./flash-writes";
 export { isBusyError } from "./flash-writes";
@@ -840,6 +841,7 @@ export class LinkSession implements RynkSession {
           ),
         ),
       extensionParams: (effect) => this.run(() => this.readExtensionParams(effect)),
+      ...programOps(client, (operation) => this.run(operation)),
       setExtensionParam: (effect, index, value) =>
         this.run(() =>
           withRevisionRetry(
@@ -1364,8 +1366,7 @@ export class LinkSession implements RynkSession {
       const cells = await readLightingExtendedRuntimeConditionalScenes(this.client);
       return cells.map(ruleFromExtended);
     }
-    // Legacy firmware stores none of the extended predicates, so widening
-    // its cells loses nothing.
+    // Legacy firmware stores none of the extended predicates, so widening its cells loses nothing.
     const cells = await readLightingRuntimeConditionalScenes(this.client);
     return cells.map(ruleFromLegacy);
   }

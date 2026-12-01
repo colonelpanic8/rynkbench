@@ -21,6 +21,8 @@ export const SETTING_KEYS = {
   keyEditorSide: "rynk:key-editor-side",
   sidePanelSide: "rynk:side-panel-side",
   realtimeLighting: "rynk:realtime-lighting",
+  /** The RGB Studio effect last pasted into Layout properties. */
+  studioEffect: "rynk:studio-effect",
   /** Changes not yet sent to a keyboard, kept per device (ADR 0010). */
   draft: (serial: string) => `rynk:draft:${serial || "unknown"}`,
   /** Behavior names and descriptions, per device (ADR 0020). */

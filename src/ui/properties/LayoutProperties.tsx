@@ -1,9 +1,9 @@
 // Layout properties, as GLIDE's (ui/layoutProperties.jsx there): one large
 // window with its parts as tabs on the left. Rynkbench's parts: Details (name,
 // keyboard, what it holds), Firmware options (keyboard-wide timings), RGB
-// Lighting (the lights as a whole; Advanced: status setups and rules) and RGB
-// Effects (ADR 0016). Each part saves the way it does elsewhere (the draft, or
-// the keyboard); opened from the sliders by the name. While a status setup
+// Lighting (the lights as a whole; Advanced: status setups and rules), RGB
+// Effects (ADR 0016) and RGB Studio (ADR 0025). Each part saves the way it
+// does elsewhere (the draft, or the keyboard); opened from the sliders by the name. While a status setup
 // picks its keys on the keymap the window steps aside: it stays as it was,
 // out of sight, and is back when the pick ends or the keymap is left.
 
@@ -16,6 +16,7 @@ import { useCapabilities } from "../use-capabilities";
 import { useSharedDocumentTransfer } from "../transfer-actions";
 import { DetailsSection } from "./DetailsSection";
 import { EffectsSection } from "./EffectsSection";
+import { StudioSection } from "./StudioSection";
 import { LightingSection } from "./LightingSection";
 import { FirmwareOptions } from "./FirmwareOptions";
 import { keyPick, useKeyPick } from "../lighting/keyPick";
@@ -34,6 +35,11 @@ const TABS: { id: PropertiesTab; name: string; help: string }[] = [
     help: "The lights as a whole. Each key's own light is set on the key.",
   },
   { id: "effects", name: "RGB Effects", help: "The firmware's effects across the whole keyboard." },
+  {
+    id: "studio",
+    name: "RGB Studio",
+    help: "An effect from RGB Studio on the keyboard: run as it is where the firmware takes effect programs, or put on a layer.",
+  },
 ];
 
 export function LayoutProperties() {
@@ -52,6 +58,7 @@ export function LayoutProperties() {
     options: true,
     lighting: capabilities.has("lighting.state"),
     effects: capabilities.has("lighting.extension"),
+    studio: capabilities.has("lighting.scenes"),
   };
   const tabs = TABS.filter((entry) => offered[entry.id]);
 
@@ -138,6 +145,11 @@ export function LayoutProperties() {
             {current.id === "effects" && (
               <div className="max-w-xl">
                 <EffectsSection />
+              </div>
+            )}
+            {current.id === "studio" && (
+              <div className="max-w-xl">
+                <StudioSection />
               </div>
             )}
           </div>

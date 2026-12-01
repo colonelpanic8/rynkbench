@@ -35,12 +35,13 @@ In this order; decisions in ADR 0017 and an update of ADR 0002.
 21. **Behavior rows light their keys.** GLIDE lights the keys that use a behavior while its row is hovered; Rynkbench does not yet.
 22. **Paste keeps references between pasted behaviors.** A copied tap pattern that runs a copied macro still names the macro's old slot after Paste.
 23. **Touch has no drag-select.** Selecting by dragging relies on `pointerenter` while a button is held, which a touch pointer, captured by the key it started on, does not give other keys. With Select on, touch can still select one tap at a time. Not tried on a device.
+24. **The effect program joins the keyboard image.** RGB Studio's Run on the keyboard (ADR 0025) uploads the program at once through `io.runProgram`, outside the draft, Undo and the write path, as Try out does; only selecting the Custom effect goes the usual way. The program is stored on the keyboard, so it belongs in `KeyboardImage` with a planner and writer entry, and in the layout file.
 
 ## Tests and trying it
 
-24. **Try this branch in a browser and on a keyboard.** Several keys selected, picking keys, the effects gallery, exact timing, Try out, whole-row writes, imports as commits and Live's own send have only been tested in the simulated boards; none has been tried in a browser or on a keyboard.
-25. **Screen tests that interact.** Every screen test renders static markup; none clicks. Send, drag-swap, the selection gestures and the pick flow are untested at screen level.
-26. **`DraftKeeper`'s effect** (Live's own send, the kept draft's flush) is untested; only its gate (`liveSendDue`) is.
+25. **Try this branch in a browser and on a keyboard.** Several keys selected, picking keys, the effects gallery, exact timing, Try out, whole-row writes, imports as commits and Live's own send have only been tested in the simulated boards; none has been tried in a browser or on a keyboard.
+26. **Screen tests that interact.** Every screen test renders static markup; none clicks. Send, drag-swap, the selection gestures and the pick flow are untested at screen level.
+27. **`DraftKeeper`'s effect** (Live's own send, the kept draft's flush) is untested; only its gate (`liveSendDue`) is.
 
 ## Done recently
 

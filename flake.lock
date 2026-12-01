@@ -74,11 +74,11 @@
     "rmk": {
       "flake": false,
       "locked": {
-        "lastModified": 1796014699,
-        "narHash": "sha256-xljP1IQJVMQLXscyQK5bkV7IHamSGlpVBF7kKAb+5cg=",
+        "lastModified": 1796101622,
+        "narHash": "sha256-exMl0xHgGuj6GbCH51bvCrfiT83vRSTOrQWUHOx1a98=",
         "owner": "colonelpanic8",
         "repo": "rmk",
-        "rev": "39eeadcd4be1d51f337381d208f43c5feb110d34",
+        "rev": "9d0d1e78cebc0bcc6ab655c10a82c9ad5c60b882",
         "type": "github"
       },
       "original": {
