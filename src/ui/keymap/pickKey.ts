@@ -20,6 +20,7 @@ import {
   type TileGroup,
 } from "./pickTiles";
 import { characterFor, type KeyboardLocale } from "../locale";
+import { hidLabel } from "../labels";
 import type { Os } from "../preferences";
 import { modifierLook } from "../keyface/modifiers";
 import { noModifiers } from "../../model/slots";
@@ -107,6 +108,10 @@ export function pickKeyGroups(
   const os = board.os ?? "win";
   const word = (modifier: "ctrl" | "alt" | "gui") => modifierLook(modifier, os).word;
   const cluster = (name: string, tiles: Tile[]) => tiles.map((tile) => ({ ...tile, cluster: name }));
+  const speedKey = (index: 0 | 1 | 2, speed: string) => {
+    const code = `MouseAccel${index}` as const;
+    return keyTile(code, `Speed ${hidLabel(code)}`, `mouse acceleration pointer cursor touchpad trackpad trackball kc_acl${index} kc_ms_accel${index} ${speed}`);
+  };
   const main: TileGroup[] = [
     { id: "letters", name: "Letters", chip: "Letters", tiles: chars.letters },
     { id: "numbers", name: "Numbers", chip: "Numbers", tiles: chars.numbers },
@@ -209,11 +214,10 @@ export function pickKeyGroups(
           keyTile("MouseWheelLeft", "Scroll ←", "mouse wheel"),
           keyTile("MouseWheelRight", "Scroll →", "mouse wheel"),
         ]),
-        // While held, RMK moves the pointer and wheel at this times their speed (mouse.rs).
         ...cluster("Speed while held", [
-          keyTile("MouseAccel0", "Speed ¼×", "mouse acceleration accel0 slow"),
-          keyTile("MouseAccel1", "Speed ½×", "mouse acceleration accel1 slow"),
-          keyTile("MouseAccel2", "Speed 2×", "mouse acceleration accel2 fast"),
+          speedKey(0, "slow quarter"),
+          speedKey(1, "slow half"),
+          speedKey(2, "fast double"),
         ]),
       ],
     },

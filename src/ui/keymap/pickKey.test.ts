@@ -96,6 +96,21 @@ describe("pick key", () => {
     );
   });
 
+  it.each(["touchpad speed", "trackpad", "trackball speed", "cursor speed"])("finds the held speed keys for %s", (query) => {
+    const matches = searchTiles(groups, query).flatMap((group) => group.tiles);
+    expect(matches.map((tile) => [tile.label, plainKey(tile)])).toEqual([
+      ["Speed ¼×", "MouseAccel0"],
+      ["Speed ½×", "MouseAccel1"],
+      ["Speed 2×", "MouseAccel2"],
+    ]);
+  });
+
+  it("finds the same speed binding by its runtime and firmware names", () => {
+    for (const name of ["KC_ACL1", "KC_MS_ACCEL1", "MouseAccel1"]) {
+      expect(searchTiles(groups, name).flatMap((group) => group.tiles.map(plainKey))).toEqual(["MouseAccel1"]);
+    }
+  });
+
   it("never offers Clear EEPROM: one press wipes everything the keyboard stores", () => {
     const all = [...groups.main, ...groups.more].flatMap((g) => g.tiles);
     expect(all.some((t) => typeof t.action === "object" && "KeyboardControl" in t.action && t.action.KeyboardControl === "ClearEeprom")).toBe(false);

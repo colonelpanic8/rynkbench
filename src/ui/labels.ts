@@ -108,6 +108,9 @@ const HID_SYMBOLS: Partial<Record<HidKeyCode, string>> = {
   MouseBtn3: "MB3",
   MouseWheelUp: "Whl↑",
   MouseWheelDown: "Whl↓",
+  MouseAccel0: "¼×",
+  MouseAccel1: "½×",
+  MouseAccel2: "2×",
 };
 
 export function hidLabel(code: HidKeyCode): string {

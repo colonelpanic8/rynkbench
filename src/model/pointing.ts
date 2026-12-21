@@ -102,6 +102,11 @@ export function activePointingOverrides(config: PointingConfig): PointingLayerOv
   return config.overrides.slice(0, Math.min(config.override_count, POINTING_OVERRIDE_CAPACITY));
 }
 
+export function pointingMovesCursor(mode: PointingMode): boolean {
+  const kind = pointingModeKind(mode);
+  return kind !== "Scroll" && kind !== "Caret" && kind !== "Keypad";
+}
+
 export function validatePointingConfig(config: PointingConfig): void {
   if (!Number.isInteger(config.device_count) || config.device_count < 0) {
     throw new Error("Pointing device count must be a non-negative integer.");

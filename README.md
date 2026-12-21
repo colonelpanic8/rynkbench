@@ -44,6 +44,11 @@ GLIDE.
   lighting) and **Every action** (keys, modifiers, layers, tap-hold, macros,
   morse, system and lighting actions). Keys can be dragged to swap them, and
   copied and pasted.
+- **Mouse speed keys.** In **Pick Key → Mouse → Speed while held**, choose
+  ¼× (`MouseAccel0`), ½× (`MouseAccel1`) or 2× (`MouseAccel2`). On firmware
+  built with `follow_mouse_accel`, these keys also scale a touchpad or
+  trackball's cursor speed on the active layer. The fastest held key wins.
+  Release the keys to return to normal speed. Scrolling stays unchanged.
 - **RGB Lighting tab.** A key's own light on the layer shown: Off, a Color
   (steady, blink or breathe, at Fast, Normal, Slow or Custom timing), Layer
   below, or a Status light (Caps/Num/Scroll Lock, a half's battery, a

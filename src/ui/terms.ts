@@ -34,6 +34,10 @@ export const TERMS = {
   "section.device": { technical: "Device", friendly: "Keyboard" },
   "section.usage": { technical: "All your behaviors", friendly: "All your behaviors" },
   "section.live": { technical: "Live", friendly: "Live view" },
+  "pad.speedKeys": {
+    technical: "With follow_mouse_accel enabled in firmware, hold MouseAccel0 (¼×), MouseAccel1 (½×) or MouseAccel2 (2×) to scale cursor speed. The fastest held key wins.",
+    friendly: "On supported keyboards, hold a speed key for ¼×, ½× or 2× pointer speed. Find them in Pick Key → Mouse. The fastest held key wins.",
+  },
   // Tap timing (a tap pattern's own, a profile's): RMK's words, and plain ones.
   "timing.mode": { technical: "Mode", friendly: "When a hold wins" },
   "timing.hold": { technical: "Hold timeout", friendly: "Hold after" },
