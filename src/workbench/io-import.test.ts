@@ -6,7 +6,7 @@ import type { KeyAction, Morse } from "../vendor/rynk-wasm/rynk_wasm";
 import { renderDocument, snapshotFromState, type RuntimeSnapshot } from "../config/document";
 import { readImport } from "../config/transfer";
 import { storedSegmentsOf } from "../session/mock/board";
-import { offlineGlove80Catalog, openOfflineGlove80 } from "../session/offline/glove80";
+import { offlineCatalog, openOfflineBoard } from "../session/offline/board";
 import { keymapSegments } from "../session/flash-writes";
 import { RULES } from "../session/lighting-features";
 import { ruleFromWire, ruleToWire } from "../session/lighting-rules";
@@ -26,7 +26,7 @@ beforeAll(() => {
   initRynkSync({ module: readFileSync("src/vendor/rynk-wasm/rynk_wasm_bg.wasm") });
 });
 
-const catalog = offlineGlove80Catalog();
+const catalog = offlineCatalog();
 const letter = (code: string) => ({ Single: { Key: { Hid: code } } }) as KeyAction;
 
 interface Bench {
@@ -74,7 +74,7 @@ async function onBoard(
 /** A simulated Glove80 holding only what a TOML file round-trips (a file
  *  cannot say a zero prior-idle time: it reads back as the default). */
 const simulated = async () => {
-  const session = openOfflineGlove80();
+  const session = openOfflineBoard();
   await session.behavior.set({ ...(await session.behavior.get()), morse_prior_idle_time_ms: 120 });
   return session;
 };
@@ -251,7 +251,7 @@ describe("importing lighting rules", () => {
   };
 
   it("writes the document's rules once and leaves an unchanged reimport alone", async () => {
-    const session = openOfflineGlove80();
+    const session = openOfflineBoard();
     let text = "";
     const replace = vi.spyOn(session.lighting.conditionalScenes, "replace");
     await onBoard(session, false, async ({ file, importText }) => {
@@ -268,7 +268,7 @@ describe("importing lighting rules", () => {
 
   it("imports layer-set and lock-indicator conditions on rule-only firmware", async () => {
     let wanted: RuntimeLightingRule[] = [];
-    const session = openOfflineGlove80();
+    const session = openOfflineBoard();
     await onBoard(session, false, async ({ file, importText }) => {
       const text = file((snapshot) => {
         snapshot.lighting!.conditional_scenes = [ruleToWire({

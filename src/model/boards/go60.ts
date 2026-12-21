@@ -7,6 +7,25 @@ import { buildMoergoAddresses, type MatrixPosition } from "./moergo";
 
 export const GO60_ROWS = 5;
 export const GO60_COLS = 14;
+export const GO60_LEDS_PER_HALF = 30;
+export const GO60_ZONE = { id: 1, name: "per-key" };
+export const GO60_BLE_PROFILES = 3;
+export const GO60_MORSE_SLOTS = 64;
+export const GO60_WAKE_LAYERS = 1 << 3;
+
+// The column stagger and the two thumb pivots in the Go60 firmware layout.
+const STAGGER = [0.9, 0.9, 0.25, 0, 0.15, 0.25];
+
+export function go60Position({ row, col }: MatrixPosition) {
+  if (col === 6 || col === 7) {
+    const r = (col === 6 ? 15 : -15) * (row + 1);
+    const angle = (r * Math.PI) / 180;
+    const pivot = col === 6 ? 4.5 : 12.5;
+    return { x: pivot + 4.25 * Math.sin(angle), y: 9 - 4.25 * Math.cos(angle), r };
+  }
+  const left = col < 6;
+  return { x: col + (left ? 0.5 : 3.5), y: row + 0.5 + STAGGER[left ? col : 13 - col], r: 0 };
+}
 
 /** One key: where the matrix has it, what it says, and its LED-chain index. */
 export interface Go60Key extends MatrixPosition {

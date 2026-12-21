@@ -75,6 +75,7 @@ export async function loadCatalog(
 export function snapshotFromState(
   state: WorkbenchState,
   bluetoothName?: string,
+  catalog?: ExtensionCatalog,
 ): RuntimeSnapshot {
   const layerSize = state.layers[0]?.length;
   const board = layerSize === undefined ? undefined : boardForMatrixCells(layerSize);
@@ -97,10 +98,13 @@ export function snapshotFromState(
           background: lightingState.background,
           effects: state.lightingExtension?.state,
           overlay: state.lightingExtensionLayers?.overlay,
-          // A snapshot taken from the device asserts no parameter writes: the
-          // values are already whatever the device holds, and the renderer
-          // reads them back out of the catalog.
-          effect_params: [],
+          // Save also reads effects whose controls have never been opened.
+          effect_params: !state.lightingExtension || !catalog ? [] : catalog.params.flatMap(({ effect, params }) =>
+            params.flatMap((param, index) => {
+              const value = state.extensionParams[effect]?.[index]?.value ?? param.value;
+              return value === param.default ? [] : [{ effect, index, value }];
+            }),
+          ),
           scenes: state.scenes,
           // Distinguish "no such table in this firmware" from an empty one; a
           // file naming rules conflicts with the former and not the latter.

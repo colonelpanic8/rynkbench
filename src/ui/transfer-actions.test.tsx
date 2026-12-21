@@ -6,7 +6,7 @@ import { testWorkbench } from "../test/workbench";
 import { initSync } from "../vendor/moergo-config-wasm/moergo_config_wasm";
 import { initSync as initRynkSync } from "../vendor/rynk-wasm/rynk_wasm";
 import { parseDocument, renderDocument, snapshotFromState } from "../config/document";
-import { openOfflineGlove80 } from "../session/offline/glove80";
+import { openOfflineBoard } from "../session/offline/board";
 import { openBundle } from "./bundle";
 import { initialWorkbenchState } from "../workbench";
 import { WorkbenchContext } from "./state";
@@ -25,7 +25,7 @@ const catalog = { effects: [], palettes: [], params: [] };
 
 describe("offline exports", () => {
   it("keeps the imported advertising name after exporting through MoErgo JSON", async () => {
-    const session = openOfflineGlove80();
+    const session = openOfflineBoard();
     try {
       const bundle = await openBundle(session);
       const state = initialWorkbenchState(bundle);
@@ -63,7 +63,7 @@ describe("offline exports", () => {
 
 describe("unregistered board document actions", () => {
   it("rejects direct file actions before parsing, device access, or download", async () => {
-    const session = openOfflineGlove80();
+    const session = openOfflineBoard();
     try {
       const bundle = await openBundle(session);
       bundle.boardProfile = undefined;

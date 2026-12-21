@@ -599,6 +599,7 @@ export const glove80Board: BoardSpec = {
         { name: "Arm hue", min: 0, max: 255, default: 172 },
         { name: "Key hue", min: 0, max: 255, default: 16 },
       ],
+      9: [{ name: "Gravity", min: 0, max: 3, default: 0 }],
       11: [
         { name: "Lag x10ms", min: 4, max: 120, default: 32 },
         { name: "Distance pace", min: 0, max: 255, default: 200 },

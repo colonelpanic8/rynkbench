@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 import { initSync } from "../../vendor/rynk-wasm/rynk_wasm";
 import type { RuntimeSnapshot } from "../../config/document";
-import { offlineGlove80Board, openOfflineGlove80 } from "./glove80";
+import { offlineBoard, openOfflineBoard } from "./board";
 import { ruleFromWire, ruleToWire } from "../lighting-rules";
 
 const layer = () => Array.from({ length: 6 * 14 }, () => "No" as const);
@@ -25,7 +25,7 @@ const snapshotBehaviors = (): NonNullable<RuntimeSnapshot["behaviors"]> => ({
 
 describe("offline Glove80 workspace", () => {
   it("creates a clean six-layer document rather than the seeded demo", () => {
-    const board = offlineGlove80Board();
+    const board = offlineBoard();
     expect(board.defaultLayers).toHaveLength(6);
     expect(board.seedCombos).toEqual([]);
     expect(board.seedMorse).toEqual([]);
@@ -100,7 +100,7 @@ describe("offline Glove80 workspace", () => {
       },
     };
 
-    const board = offlineGlove80Board(snapshot);
+    const board = offlineBoard(snapshot);
     expect(board.capabilities.num_layers).toBe(2);
     expect(board.initialDefaultLayer).toBe(1);
     expect(board.brightness).toBe(177);
@@ -110,7 +110,7 @@ describe("offline Glove80 workspace", () => {
     expect(board.seedMorseProfiles).toEqual(snapshot.behaviors?.morse_profiles);
     expect(board.seedHoldTriggerPositions).toEqual([{ profile: 255, row: 3, col: 8 }]);
 
-    const session = openOfflineGlove80(snapshot);
+    const session = openOfflineBoard(snapshot);
     expect(session.kind).toBe("offline");
     expect(await session.lighting.conditionalScenes.read()).toStrictEqual([
       ruleFromWire(snapshot.lighting!.conditional_scenes![0]),
@@ -141,9 +141,9 @@ describe("offline Glove80 workspace", () => {
       lighting: undefined,
       behaviors: snapshotBehaviors(),
     };
-    expect(offlineGlove80Board(named).layerNames).toEqual(["Alpha", "Symbols"]);
+    expect(offlineBoard(named).layerNames).toEqual(["Alpha", "Symbols"]);
 
-    const session = openOfflineGlove80(named);
+    const session = openOfflineBoard(named);
     expect(await session.keymap.getLayerMetadata(1)).toEqual({
       occupied: true,
       name: "Symbols",
@@ -151,8 +151,8 @@ describe("offline Glove80 workspace", () => {
     await session.close();
 
     // A document that says nothing about names keeps the board's labels.
-    expect(offlineGlove80Board({ ...named, layer_names: undefined }).layerNames).toEqual(
-      offlineGlove80Board().layerNames?.slice(0, 2),
+    expect(offlineBoard({ ...named, layer_names: undefined }).layerNames).toEqual(
+      offlineBoard().layerNames?.slice(0, 2),
     );
   });
 });

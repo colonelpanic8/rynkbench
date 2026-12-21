@@ -5,7 +5,7 @@ import { readImport } from "./transfer";
 import { RUNTIME_EFFECTS_CONDITIONS } from "../session/lighting-features";
 import type { ExtensionCatalog } from "./document";
 import { renderDocument, snapshotFromState } from "./document";
-import { offlineGlove80Catalog, openOfflineGlove80 } from "../session/offline/glove80";
+import { offlineCatalog, openOfflineBoard } from "../session/offline/board";
 import { openBundle } from "../ui/bundle";
 import { initialWorkbenchState } from "../workbench/initial-state";
 import { wantOf } from "../workbench/draft/want";
@@ -185,7 +185,7 @@ describe("reading an import: lighting preflight", () => {
   it.each(["capacity", "unsupported", "predicates", "scenes", "layer predicates", "malformed"] as const)(
     "rejects %s before anything changes",
     async (failure) => {
-      const session = openOfflineGlove80();
+      const session = openOfflineBoard();
       try {
         const bundle = await openBundle(session);
         const state = initialWorkbenchState(bundle);
@@ -203,7 +203,7 @@ describe("reading an import: lighting preflight", () => {
           layers: undefined,
           indicators: undefined,
         })];
-        const catalog = offlineGlove80Catalog();
+        const catalog = offlineCatalog();
         let text = renderDocument(snapshot, catalog, "toml");
         let message = /No settings were written/;
         if (failure === "capacity") {
@@ -237,7 +237,7 @@ describe("reading an import: lighting preflight", () => {
 });
 
 it("round-trips layer conditions through the browser configuration codec", async () => {
-  const session = openOfflineGlove80();
+  const session = openOfflineBoard();
   try {
     const bundle = await openBundle(session);
     const snapshot = structuredClone(snapshotFromState(initialWorkbenchState(bundle)));
@@ -252,7 +252,7 @@ it("round-trips layer conditions through the browser configuration codec", async
       layers: { active: 2, inactive: 4 },
       indicators: undefined,
     })];
-    const catalog = offlineGlove80Catalog();
+    const catalog = offlineCatalog();
     const text = renderDocument(snapshot, catalog, "toml");
     const { parseDocument } = await import("./document");
     expect(parseDocument(text, catalog).snapshot.lighting!.conditional_scenes)
