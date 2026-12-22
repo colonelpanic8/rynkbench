@@ -74,8 +74,10 @@ function PutOnLayer({ studio }: { studio: Studio }) {
     setBusy(true);
     const result = await studio.put();
     setBusy(false);
-    if (result.ok) showToast(`${studio.effect?.label ?? "The effect"} is on ${target}: ${lit} keys lit`, { tone: "ok" });
-    else if (!result.guarded) showToast(result.message, { tone: "danger" });
+    if (result.ok) {
+      const action = state.batchMode ? "Drafted" : "Applied";
+      showToast(`${action} ${studio.effect?.label ?? "the effect"} on ${target} · ${lit} keys`, { tone: "ok" });
+    } else if (!result.guarded) showToast(result.message, { tone: "danger" });
   }
 
   return (
@@ -155,6 +157,7 @@ function PutOnLayer({ studio }: { studio: Studio }) {
 }
 
 function RunOnKeyboard({ studio }: { studio: Studio }) {
+  const { state } = useWorkbench();
   const [busy, setBusy] = useState(false);
   const size = studio.program?.length ?? 0;
 
@@ -162,7 +165,7 @@ function RunOnKeyboard({ studio }: { studio: Studio }) {
     setBusy(true);
     const result = await studio.run();
     setBusy(false);
-    if (result.ok) showToast(`${studio.effect?.label ?? "The effect"} is running on the keyboard as Custom`, { tone: "ok" });
+    if (result.ok) showToast(`Uploaded ${studio.effect?.label ?? "the effect"} to the keyboard`, { tone: "ok" });
     else showToast(result.message, { tone: "danger" });
   }
 
@@ -171,8 +174,8 @@ function RunOnKeyboard({ studio }: { studio: Studio }) {
       <div className="flex flex-wrap items-center gap-2.5">
         <Button
           variant="primary"
-          disabled={busy || !studio.program || size > studio.programCapacity}
-          reason={studio.program ? `The program is ${size} bytes; the keyboard takes ${studio.programCapacity}.` : "The effect has not been compiled."}
+          disabled={busy || state.batchBusy || !studio.program || size > studio.programCapacity}
+          reason={state.batchBusy ? "Wait for Send to finish." : studio.program ? `The keyboard takes up to ${studio.programCapacity} bytes.` : "The effect has not been compiled."}
           onClick={() => void run()}
         >
           Run on the keyboard
@@ -184,15 +187,16 @@ function RunOnKeyboard({ studio }: { studio: Studio }) {
         )}
       </div>
       <p className="text-small leading-relaxed text-faint">
-        Replaces the keyboard's effect program and selects its Custom effect. It keeps running with the app closed;
-        speed and brightness in RGB Effects still apply.
+        Upload replaces the saved program immediately, even in Draft. If Custom appears in your draft,
+        choose Send to start it. Adjust speed and brightness in RGB Effects.
       </p>
     </div>
   );
 }
 
 export function StudioSection() {
-  const { bundle } = useWorkbench();
+  const { bundle, state } = useWorkbench();
+  const output = state.lightingOutputMode;
   const studio = useStudio();
   const [view, setView] = useState<"studio" | "keyboard">("keyboard");
   const show: StudioShow | null =
@@ -258,6 +262,23 @@ export function StudioSection() {
         </div>
       </div>
 
+      {output?.mode === "PoweredOnly" && output.powered_only_scope === "Local" && (
+        <p className="text-small leading-relaxed text-mute">
+          Each half checks its own USB power. Plug in both halves or choose Always on to light a half on battery.
+        </p>
+      )}
+      {output?.mode === "AlwaysOff" && (
+        <p className="text-small leading-relaxed text-mute">Lighting is set to Always off. Turn it on to see the effect.</p>
+      )}
+      {(state.lightingState?.output_brightness === 0 ||
+        (studio.mode === "program" && state.lightingExtension?.state.value === 0)) && (
+        <p className="text-small leading-relaxed text-mute">Brightness is zero. Raise it to see the effect.</p>
+      )}
+      {!studio.canRun && (
+        <p className="text-small leading-relaxed text-mute">
+          Run on keyboard needs firmware with the Custom effect on both halves. You can still save per-key lights to a layer.
+        </p>
+      )}
       {studio.effect && <PutOnLayer studio={studio} />}
     </div>
   );

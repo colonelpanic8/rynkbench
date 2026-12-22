@@ -85,7 +85,10 @@ export function parseStudioEffect(source: string): StudioEffect | { error: strin
     } catch {
       return { error: "Its settings block (/*CONFIG … CONFIG*/) is not valid JSON." };
     }
-    for (const [name, raw] of Object.entries(config as Record<string, unknown>)) {
+    if (!config || typeof config !== "object" || Array.isArray(config)) {
+      return { error: "The settings block must contain a JSON object." };
+    }
+    for (const [name, raw] of Object.entries(config)) {
       const parsed = control(raw);
       if (parsed) controls[name] = parsed;
     }

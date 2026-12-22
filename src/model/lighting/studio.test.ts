@@ -40,6 +40,7 @@ describe("parseStudioEffect", () => {
   it("turns away reactive effects and text that is no effect", () => {
     expect(parseStudioEffect("const r = reactive.nearest; return 'red';")).toHaveProperty("error");
     expect(parseStudioEffect("hello")).toHaveProperty("error");
+    expect(parseStudioEffect("/*CONFIG null CONFIG*/ return 'red';")).toHaveProperty("error");
     expect(parseStudioEffect("/*CONFIG {oops CONFIG*/ return 'red';")).toHaveProperty("error");
   });
 });
