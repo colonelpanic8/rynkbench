@@ -29,5 +29,6 @@ One short page per decision that shapes the code, so the reason survives the peo
 | [0023](0023-a-file-import-is-a-commit.md) | A file import is a commit | Accepted |
 | [0024](0024-lighting-tools-on-the-keymap.md) | Lighting tools on the keymap | Accepted |
 | [0025](0025-offline-board.md) | Open layout files on their own board | Accepted |
+| [0026](0026-rgb-studio-effects-on-a-layer.md) | RGB Studio effects on the keyboard | Accepted |
 
 The glossary is in [../glossary.md](../glossary.md).

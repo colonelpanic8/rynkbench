@@ -83,6 +83,28 @@ describe("clear_layer_lights", () => {
   });
 });
 
+describe("set_layer_lights", () => {
+  const blue: LightingEffect = { Breathe: { color: { r: 0, g: 0, b: 255 }, period_ms: 2000, phase_ms: 500, step_ms: 16 } };
+
+  it("puts these lights in place of all the layer had, status lights included, and leaves other layers", () => {
+    const rules = withStatusLight([], 1, 2, { kind: "usb" });
+    const before = image({ scenes: [cell(0, 0), cell(1, 0), cell(1, 1)], runtimeConditionalScenes: rules });
+
+    const result = runOperation("set_layer_lights", before, { layer: 1, cells: [{ led: 1, effect: blue }, { led: 3, effect: blue }] }, facts);
+    if (!result.ok) throw new Error(result.message);
+    expect(result.image.scenes).toEqual([cell(0, 0), { layer: 1, led_id: 1, effect: blue }, { layer: 1, led_id: 3, effect: blue }]);
+    expect(statusLightOf(result.image.runtimeConditionalScenes, 1, 2)).toBeNull();
+  });
+
+  it("refuses more lights than the keyboard holds", () => {
+    const cells = Array.from({ length: 9 }, (_, led) => ({ led, effect: blue }));
+    expect(runOperation("set_layer_lights", image(), { layer: 1, cells }, facts)).toEqual({
+      ok: false,
+      message: "This layout needs 9 scene cells; the keyboard holds 8.",
+    });
+  });
+});
+
 describe("set_connection_key", () => {
   const input: ConnectionKeyPreset = { layer: 1, row: 0, col: 0, led: 4, kind: { type: "ble", slot: 2 } };
 

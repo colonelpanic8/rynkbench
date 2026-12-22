@@ -55,6 +55,7 @@ import type {
   LightingMutableState,
   LightingOverlayCell,
   LightingOutputModeState,
+  LightingProgramStatus,
   LightingLayerPolicy,
   LightingPhysicalKey,
   LightingRoute,
@@ -192,6 +193,13 @@ export interface LightingOps {
   /** Set one parameter of one effect (the effect need not be the active one);
    *  revision handshake is the backend's job. */
   setExtensionParam(effect: number, index: number, value: number): Promise<LightingState>;
+  /** The effect program the extension's Custom effect runs and the largest
+   *  the keyboard takes. Firmware without effect programs rejects (unknown
+   *  command or unsupported); callers feature-detect by catching. */
+  programStatus(): Promise<LightingProgramStatus>;
+  /** Upload an effect program and load it; empty unloads. The keyboard
+   *  checks its CRC and contents and keeps the loaded one if it refuses. */
+  writeProgram(bytes: Uint8Array): Promise<LightingProgramStatus>;
   /** Durable per-layer scenes (firmware feature; localStorage presets are the
    *  fallback). Supported iff the firmware advertises LAYER_SCENES and
    *  sceneStatus() reports capacity > 0; on unsupported firmware

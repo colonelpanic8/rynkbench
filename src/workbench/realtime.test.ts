@@ -9,6 +9,9 @@ import { makeWorkbenchReducer } from "./reducer";
 import type { WorkbenchState } from "../model/workbench-state";
 import { draftOf } from "./draft/want";
 import { mutableLighting } from "../sync";
+import { compileStudioProgram } from "../model/lighting/program-compile";
+import { crc32 } from "../model/lighting/program-format";
+import { defaultParams, parseStudioEffect, STARTER_EFFECT } from "../model/lighting/studio";
 
 /** A simulated Glove80 with realtime lighting on, in Live or Draft. */
 async function withBoard(draft: boolean, check: (session: RynkSession, io: WorkbenchIo, state: () => WorkbenchState) => Promise<void>) {
@@ -83,6 +86,29 @@ describe("realtime lighting (ADR 0019)", () => {
       io.setLightingState({ ...lights(state()), output_brightness: before === 3 ? 4 : 3 });
       await io.realtimeSettled();
       expect(state().lightingState?.output_brightness).toBe(before);
+      expect(draftOf(state()).changes).toEqual([]);
+    });
+  });
+
+  it("loads the Studio program before selecting Custom, leaving rejected uploads inactive", async () => {
+    await withBoard(true, async (session, io, state) => {
+      const effects = await session.lighting.extensionNames("Effects");
+      const custom = effects.indexOf("Custom");
+      const before = (await session.lighting.extension()).state;
+      expect(custom).toBeGreaterThanOrEqual(0);
+      expect(before.effect).not.toBe(custom);
+      expect((await io.runProgram(new Uint8Array([0]), custom)).ok).toBe(false);
+      expect((await session.lighting.extension()).state).toEqual(before);
+
+      const effect = parseStudioEffect(STARTER_EFFECT);
+      if ("error" in effect) throw new Error(effect.error);
+      const result = compileStudioProgram(effect, defaultParams(effect), { loopMs: 2000 });
+      if ("error" in result) throw new Error(result.error);
+      const { bytes } = result;
+      expect(await io.runProgram(bytes, custom)).toEqual({ ok: true });
+      await io.realtimeSettled();
+      expect(await session.lighting.programStatus()).toMatchObject({ len: bytes.length, crc: crc32(bytes) });
+      expect((await session.lighting.extension()).state).toEqual({ ...before, effect: custom });
       expect(draftOf(state()).changes).toEqual([]);
     });
   });

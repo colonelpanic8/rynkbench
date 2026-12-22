@@ -18,6 +18,7 @@ type LightingIo = Pick<
   | "setWakeLayers"
   | "setExtensionState"
   | "loadExtensionParams"
+  | "runProgram"
 >;
 
 export function lightingIo(context: IoContext): LightingIo {
@@ -33,7 +34,7 @@ export function lightingIo(context: IoContext): LightingIo {
     );
   };
 
-  return {
+  const io: LightingIo = {
     refreshLighting() {
       Promise.all([
         session.lighting.state(),
@@ -194,5 +195,18 @@ export function lightingIo(context: IoContext): LightingIo {
       );
     },
     loadExtensionParams: loadParams,
+    async runProgram(bytes, customEffect) {
+      try {
+        await session.lighting.writeProgram(bytes);
+      } catch (err) {
+        return { ok: false, message: errorMessage(err) };
+      }
+      const extension = getState().lightingExtension;
+      if (extension && extension.state.effect !== customEffect) {
+        io.setExtensionState({ ...extension.state, effect: customEffect }, [], getState().lightingExtensionLayers?.overlay);
+      }
+      return { ok: true };
+    },
   };
+  return io;
 }

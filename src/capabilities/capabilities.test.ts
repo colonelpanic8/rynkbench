@@ -25,6 +25,7 @@ describe("firmwareFactsOf", () => {
       pointing: false,
       outputMode: false,
       overlay: false,
+      programBytes: null,
       morseSlots: 0,
       morsePatterns: 0,
       macroSlots: 0,
@@ -81,6 +82,7 @@ describe("resolveCapabilities", () => {
       pointing: true,
       outputMode: true,
       overlay: true,
+      programBytes: 1024,
       morseSlots: 32,
       morsePatterns: 8,
       macroSlots: 0,
@@ -96,10 +98,11 @@ describe("resolveCapabilities", () => {
     expect(set.has("lighting.extension")).toBe(true);
     expect(set.has("lighting.output")).toBe(true);
     expect(set.get("lighting.overlay")).toEqual({ id: "lighting.overlay", reach: "device", readOnly: false });
+    expect(set.get("lighting.program")).toEqual({ id: "lighting.program", bytes: 1024, reach: "device", readOnly: false });
     expect(set.has("pointing")).toBe(true);
     expect(set.get("keys.doubleTap")).toEqual({ id: "keys.doubleTap", slots: 32, reach: "device", readOnly: false });
     expect(set.get("behaviors.morse")).toEqual({ id: "behaviors.morse", slots: 32, reach: "device", readOnly: false });
-    expect(set.list()).toHaveLength(10);
+    expect(set.list()).toHaveLength(11);
   });
 
   it("offers a double tap only when a morse entry fits tap, hold and tap-tap", () => {

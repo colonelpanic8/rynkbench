@@ -93,6 +93,7 @@ export async function openBundle(session: RynkSession): Promise<ConnectedBundle>
   let lightingExtensionLayers: LightingExtensionLayers | null = null;
   let extensionEffectNames: string[] = [];
   let extensionPaletteNames: string[] = [];
+  let programCapacity: number | null = null;
   if (caps.lighting_enabled) {
     [topology, lightingCaps, lightingState] = await Promise.all([
       requiredRead("lighting topology", session.lighting.topology(), EMPTY_TOPOLOGY),
@@ -185,6 +186,14 @@ export async function openBundle(session: RynkSession): Promise<ConnectedBundle>
       lightingExtensionLayers = null;
       extensionEffectNames = [];
       extensionPaletteNames = [];
+    }
+    // Effect programs are an optional firmware feature; firmware without it
+    // answers an unknown command or unsupported, and the tool stays hidden.
+    if (lightingExtension) {
+      programCapacity = await session.lighting.programStatus().then(
+        (status) => (status.capacity > 0 ? status.capacity : null),
+        () => null,
+      );
     }
   }
 
@@ -306,6 +315,7 @@ export async function openBundle(session: RynkSession): Promise<ConnectedBundle>
     build,
     lightingCaps,
     overlayReadSupported,
+    programCapacity,
     layers,
     layerMetadata,
     pointingConfig,
