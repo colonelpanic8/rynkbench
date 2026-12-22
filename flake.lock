@@ -42,11 +42,11 @@
     "moergo-rmk": {
       "flake": false,
       "locked": {
-        "lastModified": 1797916463,
-        "narHash": "sha256-6v9ukXR+bIaAyVX3In3SBTmaybdfwBR4m2oG5gvplik=",
+        "lastModified": 1797931140,
+        "narHash": "sha256-2YJ5fRGzvWYWEWy95P90sivDlpnfaqlxUqYYimM12BM=",
         "owner": "colonelpanic8",
         "repo": "moergo-rmk",
-        "rev": "b51d85af50c620833dc84019341b45d8aacc2864",
+        "rev": "fd562ceeeafed9d7d6026568018de5493e00fa2a",
         "type": "github"
       },
       "original": {
