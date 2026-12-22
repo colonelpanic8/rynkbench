@@ -10,6 +10,7 @@ import {
   normalizePointingConfig,
   pointingConfigsEqual,
   pointingModeKind,
+  pointingMovesCursor,
   removePointingDevice,
   removePointingOverride,
   setPointingOverride,
@@ -38,6 +39,9 @@ describe("pointing configuration helpers", () => {
       "CursorRemap",
     ] as const;
     expect(kinds.map((kind) => pointingModeKind(defaultPointingMode(kind)))).toEqual(kinds);
+    expect(kinds.filter((kind) => pointingMovesCursor(defaultPointingMode(kind)))).toEqual([
+      "Cursor", "Sniper", "Drag", "Press", "CursorRemap",
+    ]);
     expect(defaultPointingMode("Press")).toEqual({
       Press: {
         cursor: { multiplier_x: 1, multiplier_y: 1, divisor_x: 1, divisor_y: 1, invert_x: false, invert_y: false },

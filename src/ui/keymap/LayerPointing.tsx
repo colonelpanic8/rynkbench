@@ -26,6 +26,7 @@ import {
   defaultPointingMode,
   pointingConfigsEqual,
   pointingModeKind,
+  pointingMovesCursor,
   removePointingDevice,
   removePointingOverride,
   setPointingOverride,
@@ -34,6 +35,7 @@ import {
 } from "../../model/pointing";
 import { layerName } from "../layer-names";
 import { useWorkbench } from "../state";
+import { useTerms } from "../terms";
 import { askConfirm } from "../messages/store";
 import { PickKeycode } from "./PickKey";
 
@@ -270,6 +272,7 @@ function PointingModeEditor({ value, allowKeypad, allowCursorRemap, onChange }: 
 
 export function LayerPointing({ selectedDeviceId }: { selectedDeviceId?: number }) {
   const { bundle, state, dispatch, io } = useWorkbench();
+  const term = useTerms();
   const [open, setOpen] = useState(selectedDeviceId !== undefined);
   const selectedCardRef = useRef<HTMLDivElement>(null);
   const [newDeviceId, setNewDeviceId] = useState("0");
@@ -318,6 +321,9 @@ export function LayerPointing({ selectedDeviceId }: { selectedDeviceId?: number 
   if (!draft || !applied) return null;
 
   const staged = !pointingConfigsEqual(applied, draft);
+  const movesCursor = [...availableDevices, ...overrides].some(
+    ({ device_id, mode }) => (selectedDeviceId === undefined || device_id === selectedDeviceId) && pointingMovesCursor(mode),
+  );
   const modeSupported = (flag: number, kind: PointingModeKind) =>
     ((bundle.pointingCapabilities?.mode_flags ?? 0) & flag) !== 0 ||
     devices.some((device) => pointingModeKind(device.mode) === kind) ||
@@ -360,6 +366,7 @@ export function LayerPointing({ selectedDeviceId }: { selectedDeviceId?: number 
           <p className="text-small leading-relaxed text-faint">
             Base modes apply everywhere. {name} overrides replace them while this layer is on top.
           </p>
+          {movesCursor && <p className="text-small leading-relaxed text-mute">{term("pad.speedKeys")}</p>}
 
           <div>
             <div className="mb-2 flex items-center justify-between">

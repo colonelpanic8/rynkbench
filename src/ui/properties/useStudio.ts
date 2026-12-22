@@ -3,7 +3,7 @@
 // lights a layer would get from it. Putting them on a layer is one
 // set_layer_lights operation, so it goes through Guard, the draft and Undo.
 // Where the keyboard runs effect programs, the effect can instead be compiled
-// and run there as it is (io.runProgram, ADR 0025).
+// and run there as it is (io.runProgram, ADR 0026).
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import {

@@ -44,6 +44,11 @@ GLIDE.
   lighting) and **Every action** (keys, modifiers, layers, tap-hold, macros,
   morse, system and lighting actions). Keys can be dragged to swap them, and
   copied and pasted.
+- **Mouse speed keys.** In **Pick Key → Mouse → Speed while held**, choose
+  ¼× (`MouseAccel0`), ½× (`MouseAccel1`) or 2× (`MouseAccel2`). On firmware
+  built with `follow_mouse_accel`, these keys also scale a touchpad or
+  trackball's cursor speed on the active layer. The fastest held key wins.
+  Release the keys to return to normal speed. Scrolling stays unchanged.
 - **RGB Lighting tab.** A key's own light on the layer shown: Off, a Color
   (steady, blink or breathe, at Fast, Normal, Slow or Custom timing), Layer
   below, or a Status light (Caps/Num/Scroll Lock, a half's battery, a
@@ -69,15 +74,17 @@ GLIDE.
   deleting the unused ones. Each behavior opens in one editor with Apply and
   Cancel. Names and descriptions are kept in the browser per keyboard and in
   TOML files. Combos are listed in the side panel and edited on the board.
-- **Files.** The top bar's **Open** (or **Import** with a keyboard attached)
-  reads a Glove80 or Go60 TOML or MoErgo JSON file. The import is one change:
-  in Draft it waits for Send, in Live only the differences are written, and
-  one Undo takes it back. A file for the other board is converted: shared
-  physical keys, lighting and positional hold triggers transfer, bindings
-  without a destination are reported, and destination-only keys are kept.
-  **Save** writes the layout in the board's main format; its ▾ lists every
-  format. Files are parsed and validated by the same Rust code
-  `moergo-control` runs.
+- **Files.** On the start screen, **Open a layout file** opens a Go60 or
+  Glove80 TOML file on its own board, including a Go60's two trackpads and
+  layer overrides. Glove80 MoErgo JSON backups also open here.
+  In the workbench, **Open** (or **Import** with a keyboard attached) imports
+  a layout into the current board in one change. Draft waits for Send.
+  Live writes only the differences. One Undo takes the import back.
+  When converting between boards, the editor transfers shared physical keys,
+  lighting and positional hold triggers, reports bindings without a destination
+  and keeps destination-only keys. **Save** writes the layout in the board's
+  main format. Its ▾ lists every format. The same Rust code that powers
+  `moergo-control` parses and validates the files.
 - **Device.** Firmware version and build, Bluetooth profiles, split latency
   on split boards with Bluetooth, firmware updates where the board has a
   release channel (the desktop app downloads the release, checks its SHA-256

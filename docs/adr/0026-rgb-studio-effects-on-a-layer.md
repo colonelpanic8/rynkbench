@@ -1,4 +1,4 @@
-# 0025. RGB Studio effects on the keyboard
+# 0026. RGB Studio effects on the keyboard
 
 **Status:** Accepted.
 

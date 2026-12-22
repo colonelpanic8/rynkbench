@@ -1,7 +1,10 @@
 import type { ExtensionCatalog, RuntimeSnapshot } from "../../config/document";
-import type { LightingTopology, RynkSession } from "../types";
+import { parseOfflineDocument } from "../../config/offline";
+import { boardForSnapshot } from "../../model/boards/transfer";
+import type { RynkSession } from "../types";
 import { memorySession, type BoardSpec } from "../mock/board";
 import { glove80Board } from "../mock/glove80";
+import { go60Template } from "./go60";
 import { ruleFromWire } from "../lighting-rules";
 import { bleProfiles } from "../../model/connection";
 
@@ -13,8 +16,10 @@ function defaultLayers(): RuntimeSnapshot["layers"] {
   return [base, ...Array.from({ length: NEW_CONFIG_LAYERS - 1 }, () => structuredClone(transparent))];
 }
 
-/** Catalog compiled into the offline Glove80 template, used to parse names before a session exists. */
-export function offlineGlove80Catalog(): ExtensionCatalog {
+const templates = { glove80: glove80Board, go60: go60Template };
+
+/** Both MoErgo firmware builds use the same PaletteFX pack. */
+export function offlineCatalog(): ExtensionCatalog {
   const pack = glove80Board.extensionEffects;
   if (!pack) return { effects: [], palettes: [], params: [] };
   return {
@@ -28,54 +33,57 @@ export function offlineGlove80Catalog(): ExtensionCatalog {
   };
 }
 
-/** Topology of the offline template, used to lower a document's `key`, zone and
- *  `all` lighting targets before a session exists to advertise them. */
-export function offlineGlove80Topology(): LightingTopology {
-  return glove80Board.topology;
+export function openOfflineDocument(text: string) {
+  const parsed = parseOfflineDocument(text, offlineCatalog(), {
+    glove80: glove80Board.topology,
+    go60: go60Template.topology,
+  });
+  return { parsed, session: openOfflineBoard(parsed.snapshot) };
 }
 
-/** Build a Glove80-shaped editing surface from a parsed configuration snapshot. */
-export function offlineGlove80Board(snapshot?: RuntimeSnapshot): BoardSpec {
+/** A new layout starts on the Glove80. An opened layout keeps its own board. */
+export function offlineBoard(snapshot?: RuntimeSnapshot): BoardSpec {
+  const template = snapshot ? templates[boardForSnapshot(snapshot).id] : glove80Board;
   const layers = structuredClone(snapshot?.layers ?? defaultLayers());
   const behaviors = snapshot?.behaviors;
   const lighting = snapshot?.lighting;
-  const wakeLayers = (lighting?.wake_layers ?? [2]).reduce(
+  const wakeLayers = lighting?.wake_layers?.reduce(
     (mask, layer) => mask + 2 ** layer,
     0,
-  );
-  const extensionEffects = structuredClone(glove80Board.extensionEffects!);
+  ) ?? template.lightingControls?.wake_layers ?? 0;
+  const extensionEffects = structuredClone(template.extensionEffects!);
   for (const write of lighting?.effect_params ?? []) {
     const param = extensionEffects.params?.[write.effect]?.[write.index];
-    if (param) param.default = write.value;
+    if (param) param.initial = write.value;
   }
 
   return {
-    ...glove80Board,
-    title: "Glove80 configuration",
+    ...template,
+    title: `${template.info.product_name} configuration`,
     description: "Local configuration workspace — no keyboard connection.",
     info: {
-      ...glove80Board.info,
-      product_name: "Glove80",
+      ...template.info,
       serial_number: "OFFLINE",
     },
     build: { label: "Offline configuration workspace" },
     capabilities: {
-      ...glove80Board.capabilities,
+      ...template.capabilities,
       num_layers: layers.length,
     },
     connection: {
       usb: "Disabled",
-      ble: bleProfiles(4, 0),
+      ble: bleProfiles(template.capabilities.num_ble_profiles, 0),
       selected: 0,
       preferred: "Usb",
     },
     defaultLayers: layers,
+    pointingConfig: structuredClone(snapshot?.pointing ?? template.pointingConfig),
     // A parsed document names its own layers; only a document that says
     // nothing falls back to the board's stock labels.
     layerNames: layers.map(
       (_, layer) =>
         snapshot?.layer_names?.[layer]?.name ||
-        glove80Board.layerNames?.[layer] ||
+        template.layerNames?.[layer] ||
         `Layer ${layer}`,
     ),
     defaultEncoders: Array.from({ length: layers.length }, () => []),
@@ -93,8 +101,8 @@ export function offlineGlove80Board(snapshot?: RuntimeSnapshot): BoardSpec {
         speed: 128,
         mode: "Solid",
       },
-    behavior: structuredClone(behaviors?.config ?? glove80Board.behavior),
-    behaviorOptions: structuredClone(behaviors?.options ?? glove80Board.behaviorOptions),
+    behavior: structuredClone(behaviors?.config ?? template.behavior),
+    behaviorOptions: structuredClone(behaviors?.options ?? template.behaviorOptions),
     morseProfileCount: Math.max(
       16,
       ...(behaviors?.morse_profiles ?? []).map((entry) => entry.index + 1),
@@ -121,7 +129,7 @@ export function offlineGlove80Board(snapshot?: RuntimeSnapshot): BoardSpec {
       lighting?.conditional_scenes?.map(ruleFromWire) ?? [],
     ),
     lightingOutputMode: {
-      ...structuredClone(glove80Board.lightingOutputMode!),
+      ...structuredClone(template.lightingOutputMode!),
       mode: lighting?.output_mode ?? "PoweredOnly",
       powered: false,
       wake_active: false,
@@ -137,6 +145,6 @@ export function offlineGlove80Board(snapshot?: RuntimeSnapshot): BoardSpec {
   };
 }
 
-export function openOfflineGlove80(snapshot?: RuntimeSnapshot): RynkSession {
-  return memorySession(offlineGlove80Board(snapshot), "offline");
+export function openOfflineBoard(snapshot?: RuntimeSnapshot): RynkSession {
+  return memorySession(offlineBoard(snapshot), "offline");
 }

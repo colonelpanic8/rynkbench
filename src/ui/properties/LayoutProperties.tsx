@@ -2,7 +2,7 @@
 // window with its parts as tabs on the left. Rynkbench's parts: Details (name,
 // keyboard, what it holds), Firmware options (keyboard-wide timings), RGB
 // Lighting (the lights as a whole; Advanced: status setups and rules), RGB
-// Effects (ADR 0016) and RGB Studio (ADR 0025). Each part saves the way it
+// Effects (ADR 0016) and RGB Studio (ADR 0026). Each part saves the way it
 // does elsewhere (the draft, or the keyboard); opened from the sliders by the name. While a status setup
 // picks its keys on the keymap the window steps aside: it stays as it was,
 // out of sight, and is back when the pick ends or the keymap is left.

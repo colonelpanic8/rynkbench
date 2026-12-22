@@ -183,13 +183,13 @@ export interface BoardSpec {
   splitTransport?: SplitTransportState;
 }
 
-/** A firmware-declared parameter: a name, its bounds, and its reset value.
- *  The live value lives on the board, seeded from `default`. */
+/** A firmware parameter and the value, if any, supplied by a layout file. */
 export interface ExtensionParamSpec {
   name: string;
   min: number;
   max: number;
   default: number;
+  initial?: number;
 }
 
 export function hid(code: HidKeyCode): KeyAction {
@@ -325,7 +325,7 @@ class MockSession implements RynkSession {
   private overlay = new Map<LightingLedId, OverlayEntry>();
   private extensionState: LightingExtensionState | null = null;
   private extensionOverlay: number | undefined;
-  /** Live parameter values keyed `${effect}:${index}`, seeded from defaults. */
+  /** Live parameter values keyed `${effect}:${index}`. */
   private readonly extensionParamValues = new Map<string, number>();
   /** Durable scene table keyed `${layer}:${led_id}`, insertion-ordered. */
   private readonly sceneTable = new Map<string, LightingSceneCell>();
@@ -391,7 +391,7 @@ class MockSession implements RynkSession {
     this.extensionOverlay = spec.extensionEffects?.overlay ?? undefined;
     for (const [effect, params] of Object.entries(spec.extensionEffects?.params ?? {})) {
       params.forEach((param, index) =>
-        this.extensionParamValues.set(`${effect}:${index}`, param.default),
+        this.extensionParamValues.set(`${effect}:${index}`, param.initial ?? param.default),
       );
     }
     const caps = spec.capabilities;
@@ -919,7 +919,7 @@ class MockSession implements RynkSession {
     this.extensionParamValues.clear();
     for (const [effect, params] of Object.entries(this.spec.extensionEffects?.params ?? {})) {
       params.forEach((param, index) =>
-        this.extensionParamValues.set(`${effect}:${index}`, param.default),
+        this.extensionParamValues.set(`${effect}:${index}`, param.initial ?? param.default),
       );
     }
     this.sceneTable.clear();

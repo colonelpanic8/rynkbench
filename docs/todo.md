@@ -35,7 +35,7 @@ In this order; decisions in ADR 0017 and an update of ADR 0002.
 21. **Behavior rows light their keys.** GLIDE lights the keys that use a behavior while its row is hovered; Rynkbench does not yet.
 22. **Paste keeps references between pasted behaviors.** A copied tap pattern that runs a copied macro still names the macro's old slot after Paste.
 23. **Touch has no drag-select.** Selecting by dragging relies on `pointerenter` while a button is held, which a touch pointer, captured by the key it started on, does not give other keys. With Select on, touch can still select one tap at a time. Not tried on a device.
-24. **The effect program joins the keyboard image.** RGB Studio's Run on the keyboard (ADR 0025) uploads the program at once through `io.runProgram`, outside the draft, Undo and the write path, as Try out does; only selecting the Custom effect goes the usual way. The program is stored on the keyboard, so it belongs in `KeyboardImage` with a planner and writer entry, and in the layout file.
+24. **The effect program joins the keyboard image.** RGB Studio's Run on the keyboard (ADR 0026) uploads the program at once through `io.runProgram`, outside the draft, Undo and the write path, as Try out does; only selecting the Custom effect goes the usual way. The program is stored on the keyboard, so it belongs in `KeyboardImage` with a planner and writer entry, and in the layout file.
 
 ## Tests and trying it
 
