@@ -69,6 +69,15 @@ GLIDE.
   keyboard, in Draft too, so you see the result on the board; nothing is
   written while you drag. Settings → **RGB Apply** → Draft holds it for Send
   instead.
+- **RGB Studio** in Layout properties previews ambient effects from
+  [RGB Studio](https://moosylog.github.io/rgb_studio/). Paste only code you
+  trust. On Glove80 or Go60, back up your layout and flash both halves from
+  the same [Custom-capable firmware release](https://github.com/colonelpanic8/moergo-rmk/releases).
+  Choose **Run on keyboard** to replace the saved program and select
+  **Custom**. If the selection is in your draft, choose **Send**.
+  **Moving** and **Still frame** save per-key lights on one layer.
+  In **Powered only** mode, a half running on battery can stay dark.
+  Power both halves over USB or choose **Always on**.
 - **Behaviors.** All your behaviors lists macros, tap patterns (morse), forks
   and tap-hold profiles with filters, where each is used, Copy and Paste, and
   deleting the unused ones. Each behavior opens in one editor with Apply and

@@ -229,6 +229,7 @@ export function StudioSection() {
           placeholder="Paste an ambient effect from RGB Studio's code editor"
           className="w-full resize-y rounded-lg border border-line bg-well p-2 font-mono text-small text-ink"
         />
+        <p className="text-small text-faint">Preview runs pasted code automatically. Use effects you trust.</p>
         {studio.problem && <ErrorBanner message={studio.problem} />}
       </div>
 
